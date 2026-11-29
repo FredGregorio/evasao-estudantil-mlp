@@ -8,6 +8,8 @@ Treinar, validar e comparar redes neurais artificiais para **prever o risco de e
 
 O projeto também avalia a **capacidade de detecção precoce** em três momentos da jornada do aluno (**na matrícula → após o 1º semestre → após o 2º semestre**), permitindo identificar em qual etapa a instituição de ensino já consegue agir de forma preventiva.
 
+A escolha da MLP foi validada comparando, com o mesmo protocolo, **todos os modelos vistos na disciplina** (Regressão Linear, Regressão Logística, kNN, Árvore de Decisão, K-Means, Perceptron, Adaline, MLP e CNN). Veja [reports/COMPARACAO_MODELOS.md](reports/COMPARACAO_MODELOS.md).
+
 ## Fontes oficiais do dataset
 
 - **Dataset:** *Predict Students' Dropout and Academic Success* (`4.424` estudantes reais de 17 cursos de graduação, `36` atributos demográficos, socioeconômicos, de ingresso e de desempenho acadêmico, **`0` valores ausentes**).
@@ -28,12 +30,15 @@ O projeto também avalia a **capacidade de detecção precoce** em três momento
 │       └── dataset_metadata.json          # Auditoria completa de qualidade e estatísticas exploratórias
 ├── reports/
 │   ├── experiment_results.json            # Métricas completas de todos os modelos e ablações
+│   ├── model_comparison_results.json      # Comparação de todos os modelos da disciplina
 │   ├── RELATORIO_TECNICO.md               # Relatório fundamentado pronto para a apresentação
-│   └── figures/                           # 5 gráficos em alta resolução prontos para os slides
+│   ├── COMPARACAO_MODELOS.md              # Por que a MLP: Regressão Linear → CNN no mesmo protocolo
+│   └── figures/                           # 8 gráficos em alta resolução prontos para os slides
 ├── src/
 │   ├── config.py                          # URLs oficiais, tipagem das variáveis e estágios precoces
 │   ├── collect_and_prepare.py             # Download oficial, limpeza, taxas acadêmicas e auditoria
-│   └── train_and_evaluate.py              # Pré-processamento sem vazamento, PyTorch MLP, ablações e figuras
+│   ├── train_and_evaluate.py              # Pré-processamento sem vazamento, PyTorch MLP, ablações e figuras
+│   └── compare_models.py                  # Comparação justa dos 9 modelos da disciplina (+ validação cruzada)
 ├── requirements.txt
 └── README.md
 ```
@@ -51,6 +56,9 @@ python -m src.collect_and_prepare
 
 # 3. Treinar modelos (Perceptron, LogReg e PyTorch MLP), rodar ablações e gerar gráficos
 python -m src.train_and_evaluate
+
+# 4. Comparar todos os modelos da disciplina (Regressão Linear → CNN); ~15 min em CPU
+python -m src.compare_models
 ```
 
 Consulte todos os fundamentos, tabelas e gráficos em [reports/RELATORIO_TECNICO.md](reports/RELATORIO_TECNICO.md).
