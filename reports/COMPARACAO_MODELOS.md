@@ -4,7 +4,7 @@
 
 **Modelos avaliados (na ordem da ementa):** Regressão Linear, Regressão Logística, kNN, Árvore de Decisão, K-Means, Perceptron, Adaline, MLP e CNN.
 
-**Script:** [`src/compare_models.py`](../src/compare_models.py) · **Resultados brutos:** [`model_comparison_results.json`](model_comparison_results.json)
+**Scripts:** [`src/compare_models.py`](../src/compare_models.py) e [`src/cv_epochs.py`](../src/cv_epochs.py) · **Resultados brutos:** [`model_comparison_results.json`](model_comparison_results.json) e [`cv_epochs_results.json`](cv_epochs_results.json)
 
 ## Resultado em uma frase
 
@@ -100,12 +100,43 @@ Nos momentos precoces, os 5 primeiros (MLP, Adaline, Regressão Logística, Regr
 - **Recall:** o limiar que maximiza o F1 favorece a precisão (96,1%) e deixa passar 40 dos 213 evadidos do teste (recall 81,2%). Para um sistema de alerta, a instituição pode baixar o limiar e trocar alguns alarmes falsos por mais alunos detectados.
 - **Detecção precoce:** a arquitetura da MLP foi reescolhida na validação em cada momento: (128 → 64 → 32) na matrícula e (64 → 32) após o 1º semestre. Por isso os números diferem um pouco da tabela de detecção precoce do relatório principal, que fixou (64). Diferenças dessa ordem (≈ 0,01) estão dentro do intervalo de confiança.
 
+---
+
+## 6. Validação cruzada de 5 folds: treinar por mais épocas ajuda?
+
+**Como foi feito** ([`src/cv_epochs.py`](../src/cv_epochs.py)):
+- A MLP escolhida (1 camada oculta de 64) roda nos 5 folds da 1ª repetição da validação cruzada, com 3 sementes por fold: 15 treinos. O teste continua intocado.
+- Cada treino vai até 400 épocas e é avaliado em todas elas. Dessa trajetória saem todas as estratégias abaixo, sem treinar de novo.
+
+| Estratégia | AUC no fold (média ± dp, 15 treinos) |
+| :--- | :---: |
+| **Parada antecipada atual** (máx. 120 épocas, paciência 18) | **0,9508 ± 0,0074** |
+| Mais paciência (máx. 400 épocas, paciência 60) | 0,9504 ± 0,0079 |
+| Sem parada antecipada: 60 épocas fixas | 0,9468 ± 0,0072 |
+| Sem parada antecipada: 120 épocas fixas | 0,9426 ± 0,0091 |
+| Sem parada antecipada: 200 épocas fixas | 0,9408 ± 0,0102 |
+| Sem parada antecipada: 400 épocas fixas | 0,9390 ± 0,0111 |
+| Teto teórico (melhor época escolhida olhando o próprio fold)\* | 0,9537 ± 0,0061 |
+
+\* Não vale na prática, porque escolhe a época olhando os dados de avaliação. Serve só de referência.
+
+![Validação cruzada e número de épocas](figures/09_validacao_cruzada_epocas.png)
+
+- **Mais épocas pioram.** Sem parada antecipada, a rede decora os alunos de treino: em 400 épocas a perda no treino cai de ≈ 0,7 para ≈ 0,012, enquanto a perda na validação sobe de ≈ 0,3 para ≈ 0,9. É o *overfitting*. O AUC cai de 0,951 para 0,939, e a parada atual vence as 400 épocas fixas nos 15 treinos.
+- **Mais paciência não ajuda.** Ela escolhe a mesma época em 13 dos 15 treinos e fica pior nos outros 2, em que achou uma época "melhor" na validação que era pior no fold.
+- **O limite de 120 épocas nunca é atingido.** A melhor época fica em média na ≈ 30ª, e o treino para no máximo na 89ª. Por isso, aumentar só o limite de épocas não muda nada.
+- **A parada atual fica a 0,003 do teto teórico.** Não há ganho real a buscar no número de épocas.
+- **Na mesma VC de 5 folds**, Adaline (0,9510), Regressão Logística (0,9509) e Regressão Linear (0,9507) ficam no mesmo patamar da MLP: o empate da seção 2 se mantém.
+
+---
+
 ### Reprodutibilidade
 
 ```bash
 python -m src.compare_models               # comparação completa (~14 min em CPU de 6 núcleos)
 python -m src.compare_models --plots-only  # só redesenha as figuras 06–08 a partir do JSON
 python -m src.compare_models --quick       # teste rápido: 1 semente, 3 folds (~6 min)
+python -m src.cv_epochs                    # seção 6: VC de 5 folds até 400 épocas (~6 min, progresso ao vivo no terminal)
 ```
 
 ---

@@ -2,6 +2,8 @@
 
 Projeto desenvolvido para a disciplina de **Sistemas Inteligentes (3ª Unidade)**.
 
+[![Abrir no Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Gil4s/evasao-estudantil-mlp/blob/main/notebooks/mlp_evasao.ipynb) **Notebook pronto da MLP otimizada:** [`notebooks/mlp_evasao.ipynb`](notebooks/mlp_evasao.ipynb). Ele traz preparação dos dados, escolha da arquitetura, treino com parada antecipada, avaliação no teste, detecção precoce e um exemplo de uso, já salvo com todas as saídas.
+
 ## Objetivo
 
 Treinar, validar e comparar redes neurais artificiais para **prever o risco de evasão estudantil no ensino superior**, utilizando como modelo principal uma **Multilayer Perceptron (MLP)** implementada em **PyTorch**, contrastada com uma rede neural de camada única (**Perceptron**) e uma **Regressão Logística** regularizada.
@@ -28,22 +30,33 @@ A escolha da MLP foi validada comparando, com o mesmo protocolo, **todos os mode
 │       ├── student_dropout_binary.csv     # Desfecho final conhecido: Evasão vs. Formado (3.630 alunos)
 │       ├── student_dropout_all.csv        # Base completa: Evasão vs. Não-Evasão (4.424 alunos)
 │       └── dataset_metadata.json          # Auditoria completa de qualidade e estatísticas exploratórias
+├── notebooks/
+│   └── mlp_evasao.ipynb                   # MLP otimizada, autossuficiente e pronta para o Google Colab
 ├── reports/
+│   ├── notebook_mlp/                      # Pesos da MLP e pré-processador salvos pelo notebook
 │   ├── experiment_results.json            # Métricas completas de todos os modelos e ablações
 │   ├── model_comparison_results.json      # Comparação de todos os modelos da disciplina
+│   ├── cv_epochs_results.json             # VC de 5 folds da MLP: parada antecipada × mais épocas
 │   ├── RELATORIO_TECNICO.md               # Relatório fundamentado pronto para a apresentação
 │   ├── COMPARACAO_MODELOS.md              # Por que a MLP: Regressão Linear → CNN no mesmo protocolo
-│   └── figures/                           # 8 gráficos em alta resolução prontos para os slides
+│   └── figures/                           # 9 gráficos em alta resolução prontos para os slides
 ├── src/
 │   ├── config.py                          # URLs oficiais, tipagem das variáveis e estágios precoces
 │   ├── collect_and_prepare.py             # Download oficial, limpeza, taxas acadêmicas e auditoria
 │   ├── train_and_evaluate.py              # Pré-processamento sem vazamento, PyTorch MLP, ablações e figuras
-│   └── compare_models.py                  # Comparação justa dos 9 modelos da disciplina (+ validação cruzada)
+│   ├── compare_models.py                  # Comparação justa dos 9 modelos da disciplina (+ validação cruzada)
+│   └── cv_epochs.py                       # VC de 5 folds da MLP até 400 épocas (overfitting × parada antecipada)
 ├── requirements.txt
 └── README.md
 ```
 
 ## Como reproduzir
+
+### Google Colab
+
+Clique no botão **Abrir no Colab** acima e execute todas as células (*Ambiente de execução → Executar tudo*). Os dados são lidos direto deste repositório, e o Colab já tem todas as bibliotecas.
+
+### Localmente
 
 ```bash
 # 1. Criar ambiente virtual e instalar dependências
@@ -59,6 +72,9 @@ python -m src.train_and_evaluate
 
 # 4. Comparar todos os modelos da disciplina (Regressão Linear → CNN); ~15 min em CPU
 python -m src.compare_models
+
+# 5. Validação cruzada de 5 folds da MLP com até 400 épocas (progresso ao vivo no terminal); ~6 min
+python -m src.cv_epochs
 ```
 
 Consulte todos os fundamentos, tabelas e gráficos em [reports/RELATORIO_TECNICO.md](reports/RELATORIO_TECNICO.md).
