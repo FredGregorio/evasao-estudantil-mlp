@@ -2,7 +2,7 @@
 
 Projeto desenvolvido para a disciplina de **Sistemas Inteligentes (3ª Unidade)**.
 
-[![Abrir no Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/FredGregorio/evasao-estudantil-mlp/blob/main/notebooks/mlp_evasao.ipynb) **Notebook pronto da MLP otimizada:** [`notebooks/mlp_evasao.ipynb`](notebooks/mlp_evasao.ipynb). Ele traz preparação dos dados, escolha da arquitetura, treino com parada antecipada, avaliação no teste, detecção precoce e um exemplo de uso, já salvo com todas as saídas.
+[![Abrir no Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/FredGregorio/evasao-estudantil-mlp/blob/main/notebooks/mlp_evasao.ipynb) **Notebook pronto da MLP otimizada:** [`notebooks/mlp_evasao.ipynb`](notebooks/mlp_evasao.ipynb). Ele implementa direto a rede escolhida (1 camada oculta de 64 neurônios, limiar 0,70): preparação dos dados, treino com parada antecipada, avaliação no teste, detecção precoce e um exemplo de uso, já salvo com todas as saídas. As comparações que levaram a essas escolhas foram feitas só na validação; o código delas está em [`src/train_and_evaluate.py`](src/train_and_evaluate.py).
 
 ## Objetivo
 
